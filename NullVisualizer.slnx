@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NullVisualizer.App/NullVisualizer.App.csproj" />
+  </Folder>
+</Solution>

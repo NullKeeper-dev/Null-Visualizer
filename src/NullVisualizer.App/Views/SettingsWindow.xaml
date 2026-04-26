@@ -1,0 +1,339 @@
+<Window x:Class="NullVisualizer.App.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:models="clr-namespace:NullVisualizer.App.Models"
+        mc:Ignorable="d"
+        Title="Null Visualizer Settings"
+        Width="1040"
+        Height="820"
+        MinWidth="940"
+        MinHeight="760"
+        WindowStartupLocation="CenterScreen">
+    <DockPanel Margin="18">
+        <StackPanel DockPanel.Dock="Bottom"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,16,0,0">
+            <Button Content="Cancel"
+                    Click="CancelButton_Click"
+                    AutomationProperties.Name="Cancel settings changes" />
+            <Button Content="Save Settings"
+                    Click="SaveButton_Click"
+                    AutomationProperties.Name="Save settings" />
+        </StackPanel>
+
+        <TabControl>
+            <TabItem Header="Detection">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="18">
+                        <Border Style="{StaticResource CardBorderStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="220" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="Signal Detection" Margin="0,0,0,12" />
+                                    <TextBlock Text="Audio threshold (dBFS)" />
+                                    <Slider Minimum="-60"
+                                            Maximum="0"
+                                            Value="{Binding Settings.Detection.ThresholdDbfs}"
+                                            AutomationProperties.Name="Audio threshold dBFS slider" />
+                                    <TextBlock Text="{Binding Settings.Detection.ThresholdDbfs, StringFormat=Current: {0:F0} dBFS}" Margin="0,0,0,6" />
+
+                                    <TextBlock Text="Frequency low cutoff (Hz)" />
+                                    <Slider Minimum="20"
+                                            Maximum="2000"
+                                            Value="{Binding Settings.Detection.FrequencyLowHz}"
+                                            TickFrequency="50"
+                                            IsSnapToTickEnabled="False"
+                                            AutomationProperties.Name="Low frequency cutoff slider" />
+                                    <TextBlock Text="{Binding Settings.Detection.FrequencyLowHz, StringFormat=Current: {0:F0} Hz}" Margin="0,0,0,6" />
+
+                                    <TextBlock Text="Frequency high cutoff (Hz)" />
+                                    <Slider Minimum="1000"
+                                            Maximum="20000"
+                                            Value="{Binding Settings.Detection.FrequencyHighHz}"
+                                            TickFrequency="250"
+                                            IsSnapToTickEnabled="False"
+                                            AutomationProperties.Name="High frequency cutoff slider" />
+                                    <TextBlock Text="{Binding Settings.Detection.FrequencyHighHz, StringFormat=Current: {0:F0} Hz}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="24,0,0,0">
+                                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="Input" Margin="0,0,0,12" />
+                                    <TextBlock Text="Output device" />
+                                    <ComboBox ItemsSource="{Binding AudioDevices}"
+                                              DisplayMemberPath="Name"
+                                              SelectedValuePath="Id"
+                                              SelectedValue="{Binding Settings.Detection.DeviceId}"
+                                              AutomationProperties.Name="Audio output device selector" />
+
+                                    <TextBlock Text="FFT window size" />
+                                    <ComboBox ItemsSource="{Binding FftSizes}"
+                                              SelectedItem="{Binding Settings.Detection.FftSize}"
+                                              AutomationProperties.Name="FFT size selector" />
+
+                                    <CheckBox Content="Enable noise gate"
+                                              IsChecked="{Binding Settings.Detection.NoiseGateEnabled}"
+                                              AutomationProperties.Name="Noise gate toggle" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorderStyle}">
+                            <StackPanel>
+                                <TextBlock FontSize="18" FontWeight="SemiBold" Text="Per-Direction Sensitivity" Margin="0,0,0,12" />
+                                <ItemsControl ItemsSource="{Binding Settings.Detection.DirectionSensitivities}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="2" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type models:DirectionSensitivitySetting}">
+                                            <Border Margin="0,0,12,12" Padding="12" Background="#12203A" CornerRadius="8" BorderBrush="#243250" BorderThickness="1">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+                                                    <Slider Minimum="0"
+                                                            Maximum="200"
+                                                            Value="{Binding Percent}"
+                                                            TickFrequency="10"
+                                                            AutomationProperties.Name="{Binding Label}" />
+                                                    <TextBlock Text="{Binding Percent, StringFormat={}{0:F0}%}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Overlay Appearance">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="18">
+                        <Border Style="{StaticResource CardBorderStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="HUD Placement" Margin="0,0,0,12" />
+                                    <TextBlock Text="Click the preview to place the HUD anchor." Margin="0,0,0,8" />
+                                    <Border Background="#09111F" CornerRadius="10" BorderBrush="#273552" BorderThickness="1" Height="240">
+                                        <Canvas x:Name="PlacementCanvas"
+                                                Background="#050914"
+                                                MouseLeftButtonDown="PlacementCanvas_OnMouseLeftButtonDown"
+                                                SizeChanged="PlacementCanvas_OnSizeChanged">
+                                            <Rectangle Width="420" Height="220" Stroke="#20304D" RadiusX="12" RadiusY="12" Fill="#0D172A" Canvas.Left="10" Canvas.Top="10" />
+                                            <Ellipse x:Name="PlacementMarker"
+                                                     Width="18"
+                                                     Height="18"
+                                                     Fill="{StaticResource AccentBrush}"
+                                                     Stroke="White"
+                                                     StrokeThickness="1.5" />
+                                        </Canvas>
+                                    </Border>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1" Margin="24,0,0,0">
+                                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="Style" Margin="0,0,0,12" />
+                                    <TextBlock Text="Indicator style" />
+                                    <ComboBox ItemsSource="{Binding IndicatorStyles}"
+                                              SelectedItem="{Binding Settings.Overlay.IndicatorStyle}"
+                                              AutomationProperties.Name="Indicator style selector" />
+
+                                    <TextBlock Text="HUD scale" />
+                                    <Slider Minimum="50"
+                                            Maximum="200"
+                                            Value="{Binding Settings.Overlay.ScalePercent}"
+                                            AutomationProperties.Name="HUD scale slider" />
+                                    <TextBlock Text="{Binding Settings.Overlay.ScalePercent, StringFormat={}{0}%}" />
+
+                                    <TextBlock Text="Idle ring opacity" />
+                                    <Slider Minimum="0"
+                                            Maximum="1"
+                                            Value="{Binding Settings.Overlay.IdleRingOpacity}"
+                                            AutomationProperties.Name="Idle ring opacity slider" />
+
+                                    <TextBlock Text="Base ring opacity" />
+                                    <Slider Minimum="0"
+                                            Maximum="1"
+                                            Value="{Binding Settings.Overlay.BaseRingOpacity}"
+                                            AutomationProperties.Name="Base ring opacity slider" />
+
+                                    <TextBlock Text="Decay time (ms)" />
+                                    <Slider Minimum="200"
+                                            Maximum="2000"
+                                            Value="{Binding Settings.Overlay.DecayMilliseconds}"
+                                            AutomationProperties.Name="Decay time slider" />
+                                    <TextBlock Text="{Binding Settings.Overlay.DecayMilliseconds, StringFormat={}{0} ms}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorderStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="Colors" Margin="0,0,0,12" />
+                                    <TextBlock Text="Preset" />
+                                    <ComboBox ItemsSource="{Binding ColorPresets}"
+                                              SelectedItem="{Binding Settings.Overlay.ColorPreset}"
+                                              SelectionChanged="ColorPresetComboBox_OnSelectionChanged"
+                                              AutomationProperties.Name="Color preset selector" />
+
+                                    <TextBlock Text="Primary color" />
+                                    <DockPanel>
+                                        <TextBox Text="{Binding Settings.Overlay.PrimaryColorHex, UpdateSourceTrigger=PropertyChanged}"
+                                                 Width="120"
+                                                 AutomationProperties.Name="Primary color hex input" />
+                                        <Button Content="Choose..."
+                                                Click="PrimaryColorButton_OnClick"
+                                                AutomationProperties.Name="Choose primary color" />
+                                    </DockPanel>
+
+                                    <TextBlock Text="Secondary color" />
+                                    <DockPanel>
+                                        <TextBox Text="{Binding Settings.Overlay.SecondaryColorHex, UpdateSourceTrigger=PropertyChanged}"
+                                                 Width="120"
+                                                 AutomationProperties.Name="Secondary color hex input" />
+                                        <Button Content="Choose..."
+                                                Click="SecondaryColorButton_OnClick"
+                                                AutomationProperties.Name="Choose secondary color" />
+                                    </DockPanel>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="Behavior" Margin="0,0,0,12" />
+                                    <CheckBox Content="Pulse animation"
+                                              IsChecked="{Binding Settings.Overlay.PulseAnimation}"
+                                              AutomationProperties.Name="Pulse animation toggle" />
+                                    <CheckBox Content="Show idle ring"
+                                              IsChecked="{Binding Settings.Overlay.IdleRingVisible}"
+                                              AutomationProperties.Name="Idle ring toggle" />
+                                    <CheckBox Content="Show elevation markers"
+                                              IsChecked="{Binding Settings.Overlay.ElevationIndicatorsVisible}"
+                                              AutomationProperties.Name="Elevation markers toggle" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="General">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="18">
+                        <Border Style="{StaticResource CardBorderStyle}">
+                            <StackPanel>
+                                <TextBlock FontSize="18" FontWeight="SemiBold" Text="Startup and Hotkeys" Margin="0,0,0,12" />
+                                <CheckBox Content="Launch at Windows startup"
+                                          IsChecked="{Binding Settings.General.LaunchAtStartup}"
+                                          AutomationProperties.Name="Launch at startup toggle" />
+                                <CheckBox Content="Start minimized to tray"
+                                          IsChecked="{Binding Settings.General.StartMinimizedToTray}"
+                                          AutomationProperties.Name="Start minimized to tray toggle" />
+                                <CheckBox Content="Show audio activity in tray icon"
+                                          IsChecked="{Binding Settings.General.ShowAudioLevelInTrayIcon}"
+                                          AutomationProperties.Name="Show audio activity in tray icon toggle" />
+
+                                <TextBlock Text="Hotkey to toggle overlay" />
+                                <TextBox Text="{Binding OverlayHotkeyText, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="Overlay hotkey input" />
+
+                                <TextBlock Text="Hotkey to open settings" />
+                                <TextBox Text="{Binding SettingsHotkeyText, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="Settings hotkey input" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorderStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="Profiles" Margin="0,0,0,12" />
+                                    <TextBlock Text="Profile name" />
+                                    <TextBox Text="{Binding ProfileDraftName, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="Profile name input" />
+
+                                    <TextBlock Text="Saved profiles" />
+                                    <ComboBox ItemsSource="{Binding Profiles}"
+                                              SelectedItem="{Binding SelectedProfile}"
+                                              AutomationProperties.Name="Saved profiles selector" />
+
+                                    <WrapPanel Margin="0,6,0,0">
+                                        <Button Content="Save Profile"
+                                                Click="SaveProfileButton_OnClick"
+                                                AutomationProperties.Name="Save profile" />
+                                        <Button Content="Load Profile"
+                                                Click="LoadProfileButton_OnClick"
+                                                AutomationProperties.Name="Load selected profile" />
+                                        <Button Content="Delete Profile"
+                                                Click="DeleteProfileButton_OnClick"
+                                                AutomationProperties.Name="Delete selected profile" />
+                                    </WrapPanel>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                    <TextBlock FontSize="18" FontWeight="SemiBold" Text="Config Files" Margin="0,0,0,12" />
+                                    <TextBlock Text="Export the current configuration to JSON, or import one from disk." Margin="0,0,0,12" />
+                                    <Button Content="Export JSON"
+                                            Click="ExportButton_OnClick"
+                                            AutomationProperties.Name="Export config JSON" />
+                                    <Button Content="Import JSON"
+                                            Click="ImportButton_OnClick"
+                                            AutomationProperties.Name="Import config JSON" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="About">
+                <Grid Margin="18">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="220" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Width="180"
+                            Height="180"
+                            CornerRadius="24"
+                            Background="#121B2D"
+                            BorderBrush="#273552"
+                            BorderThickness="1"
+                            Padding="18">
+                        <Image Source="Assets/NullVisualizer-128.png" Stretch="Uniform" />
+                    </Border>
+
+                    <StackPanel Grid.Column="1" Margin="24,0,0,0">
+                        <TextBlock Text="Null Visualizer" FontSize="28" FontWeight="Bold" Margin="0,0,0,4" />
+                        <TextBlock Text="Version 1.0.0" Foreground="{StaticResource MutedForegroundBrush}" Margin="0,0,0,18" />
+                        <TextBlock TextWrapping="Wrap"
+                                   Text="Null Visualizer is an assistive technology overlay for FPS players with hearing loss, deafness, or auditory processing disorder. It turns directional game audio into a fast, minimal HUD signal without touching game memory or injecting into game processes."
+                                   Margin="0,0,0,18" />
+                        <TextBlock Text="Documentation / GitHub" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <Button Content="Open Project Page"
+                                HorizontalAlignment="Left"
+                                Click="DocumentationButton_OnClick"
+                                AutomationProperties.Name="Open documentation or GitHub page" />
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

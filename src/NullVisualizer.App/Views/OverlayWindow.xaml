@@ -1,0 +1,17 @@
+<Window x:Class="NullVisualizer.App.Views.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:NullVisualizer.App.Controls"
+        Title="Null Visualizer Overlay"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowActivated="False"
+        Focusable="False">
+    <Grid IsHitTestVisible="False" Background="Transparent">
+        <controls:OverlayCanvas x:Name="OverlayCanvas" />
+    </Grid>
+</Window>
